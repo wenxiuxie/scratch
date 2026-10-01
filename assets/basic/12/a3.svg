@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="320.6326904296875" height="305.5819091796875" viewBox="-2.381599999964237 -2.235599994659424 320.6326904296875 305.5819091796875">
+  <defs>
+    <radialGradient id="grad_1" cx="0.8262999999999999" cy="0.2987" r="1.07419">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+    </radialGradient>
+    <radialGradient id="grad_2" cx="0.556" cy="0.4697" r="0.7228">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="1"/>
+      <stop offset="1" stop-color="#FFFF99" stop-opacity="1"/>
+    </radialGradient>
+  <radialGradient id="grad_1-.090645432472229,0,0,1.090645432472229,-112,-52.85" cx="260.9257" cy="90.0482" r="331.0645" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+    </radialGradient><radialGradient id="grad_2-,0,0,1,-84.5,-39.5" cx="179.2064" cy="138.6493" r="204.2519" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="1"/>
+      <stop offset="1" stop-color="#FFFF99" stop-opacity="1"/>
+    </radialGradient></defs>
+  <!-- Exported by Scratch - http://scratch.mit.edu/ -->
+  <path id="ID0.9846947053447366" fill="url(#grad_1-.090645432472229,0,0,1.090645432472229,-112,-52.85)" stroke="#FFFFFF" d="M 157.9347 0.2644 C 201.4515 0.2644 240.9329 17.0604 269.5078 44.3265 C 298.0827 71.4836 315.7511 109.1108 315.7511 150.5554 C 315.7511 191.9999 298.0827 229.6272 269.5078 256.7842 C 240.9329 283.9413 201.4515 300.8463 157.9347 300.8463 C 114.418 300.8463 74.9366 284.0504 46.3617 256.7842 C 17.7868 229.6272 0.1184 191.9999 0.1184 150.5554 C 0.1184 109.1108 17.7868 71.4836 46.3617 44.3265 C 74.9366 17.0604 114.418 0.2644 157.9347 0.2644 Z " stroke-width="1.090645432472229"/>
+  <path id="ID0.9846947053447366" fill="url(#grad_2-,0,0,1,-84.5,-39.5)" stroke="#FFFFFF" stroke-width="5" d="M 163 9.2 C 202.9 9.2 239.1 24.6 265.3 49.6 C 291.5 74.5 307.7 109 307.7 147 C 307.7 185 291.5 219.5 265.3 244.4 C 239.1 269.3 202.9 284.8 163 284.8 C 123.1 284.8 86.9 269.4 60.7 244.4 C 34.5 219.5 18.3 185 18.3 147 C 18.3 109 34.5 74.5 60.7 49.6 C 86.9 24.6 123.1 9.2 163 9.2 Z "/>
+</svg>

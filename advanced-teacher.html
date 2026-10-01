@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>完整代码目录</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <div class="page">
+    <h1>完整代码</h1>
+    <p class="notice">下面是进阶篇每一课的完整代码。等照着流程图试过、还是搭不出来，再打开对应的一课。</p>
+    <ol class="lesson-list" id="list"></ol>
+    <p><a class="back" href="advanced.html">返回课程目录</a></p>
+  </div>
+  <script src="lessons-advanced.js"></script>
+  <script>
+    const list = document.getElementById("list");
+    window.LESSONS_ADVANCED.forEach((lesson) => {
+      const item = document.createElement("li");
+      const link = document.createElement("a");
+      link.href = "advanced-code.html?n=" + lesson.n;
+      link.textContent = "第 " + lesson.n + " 课 " + lesson.title.zh;
+      item.append(link);
+      list.append(item);
+    });
+  </script>
+</body>
+</html>
