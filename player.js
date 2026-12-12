@@ -56,18 +56,20 @@ function mountPlayer(lessonNumber) {
     brightness: 0,
     costumes: source.costumes,
     sounds: source.sounds || {},
+    visible: source.visible !== false,
     el: null,
     z: index + 1
   }));
   const home = sprites.map((sprite) => ({
     x: sprite.x, y: sprite.y, dir: sprite.dir, size: sprite.size,
-    costume: sprite.costume, rot: sprite.rot, brightness: 0
+    costume: sprite.costume, rot: sprite.rot, brightness: 0, visible: sprite.visible
   }));
   sprites.forEach((sprite) => {
     const img = document.createElement("img");
     img.className = "actor";
     img.alt = "";
-    img.style.zIndex = String(sprite.id === "milo" || sprite.id === "truck" || sprite.id === "car" || sprite.id === "animal" ? 4 : sprite.z);
+    const front = { milo: 5, truck: 5, car: 5, animal: 5, boat: 5, guess: 5, asker: 5, lion: 4, bear: 4, rabbit: 4, card: 6, firework: 5 };
+    img.style.zIndex = String(front[sprite.id] || sprite.z);
     sprite.el = img;
     stage.append(img);
   });
@@ -81,6 +83,35 @@ function mountPlayer(lessonNumber) {
   const keys = new Set();
   const maskCache = {};
   const scripts = buildScripts(lessonNumber);
+  let vars = {};
+  let clockStart = Date.now();
+  let mouseX = 0;
+  let mouseY = 0;
+  let mouseInside = false;
+  const sparks = [];
+  const colorCanvas = document.createElement("canvas");
+  colorCanvas.width = 480;
+  colorCanvas.height = 360;
+  const colorCtx = colorCanvas.getContext("2d", { willReadFrequently: true });
+  let colorReady = false;
+
+  fitEl.addEventListener("pointermove", (event) => {
+    const rect = fitEl.getBoundingClientRect();
+    const scale = fitEl.clientWidth / 480 || 1;
+    mouseX = (event.clientX - rect.left) / scale - 240;
+    mouseY = 180 - (event.clientY - rect.top) / scale;
+    mouseInside = true;
+  });
+  scripts.filter((item) => item.when === "click").forEach((item) => {
+    const sprite = sprites.find((entry) => entry.id === item.id);
+    if (!sprite) return;
+    sprite.el.style.pointerEvents = "auto";
+    sprite.el.style.cursor = "pointer";
+    sprite.el.addEventListener("click", (event) => {
+      event.stopPropagation();
+      runList(token, sprite, item.ops);
+    });
+  });
 
   function spriteById(id) {
     return sprites.find((sprite) => sprite.id === id);
@@ -112,6 +143,7 @@ function mountPlayer(lessonNumber) {
     sprite.el.style.transform = "rotate(" + rotation + "deg) scaleX(" + flip + ")";
     const brightness = sprite.brightness || 0;
     sprite.el.style.filter = brightness ? "brightness(" + ((100 + brightness) / 100) + ")" : "none";
+    sprite.el.style.display = sprite.visible === false ? "none" : "block";
     if (speaker === sprite && !say.hidden) placeSay();
   }
 
@@ -141,7 +173,17 @@ function mountPlayer(lessonNumber) {
   function showBackdrop(index) {
     const files = data.backdrops;
     backdropIndex = (index + files.length) % files.length;
-    bg.src = files[backdropIndex];
+    const src = files[backdropIndex];
+    bg.src = src;
+    colorReady = false;
+    const img = new Image();
+    img.onload = () => {
+      if (bg.getAttribute("src") !== src) return;
+      colorCtx.clearRect(0, 0, 480, 360);
+      colorCtx.drawImage(img, 0, 0, 480, 360);
+      colorReady = true;
+    };
+    img.src = src;
   }
 
   function decodeMask(b64) {
@@ -221,6 +263,10 @@ function mountPlayer(lessonNumber) {
     if (lessonNumber === 3) note.textContent = text("再点一次绿旗，会换成下一只动物。", "Click the green flag again for the next animal.");
     else if (lessonNumber === 7) note.textContent = text("方向键用来转向。碰到绿色草地会退回来。", "Arrow keys turn Milo. Green grass pushes him back.");
     else if (lessonNumber === 8) note.textContent = text("方向键用来走动。碰到出口进入下一个迷宫。", "Arrow keys walk. The exit opens the next maze.");
+    else if (lessonNumber === 11) note.textContent = text("先点绿旗，再点米乐熊，用鼠标带他走出峡谷。", "Click the green flag, then Milo, and lead him out with the mouse.");
+    else if (lessonNumber === 12) note.textContent = text("点绿旗后，用鼠标带小船开到黄色海岸。", "After the green flag, lead the boat to the yellow shore.");
+    else if (lessonNumber === 13 || lessonNumber === 14 || lessonNumber === 15 || lessonNumber === 16) note.textContent = text("点绿旗开始。题目出现后，输入数字再点确定。", "Click the green flag. When a question appears, type a number and press OK.");
+    else if (lessonNumber === 18) note.textContent = text("点绿旗后，再点贺卡上的按钮。", "Click the green flag, then click the button on the card.");
     else note.textContent = "";
   }
 
@@ -236,12 +282,15 @@ function mountPlayer(lessonNumber) {
     ask.hidden = true;
     answer = "";
     answerInput.value = "";
+    vars = {};
+    clearSparks();
     highlight("");
     idleNote();
   }
 
   function halt() {
     token += 1;
+    clearSparks();
     pending.splice(0).forEach((finish) => finish());
     if (askWait) {
       const resume = askWait;
@@ -310,6 +359,101 @@ function mountPlayer(lessonNumber) {
     paint(sprite);
   }
 
+  function valueOf(spec, sprite) {
+    if (Array.isArray(spec)) {
+      if (spec[0] === "pick") return spec[1] + Math.floor(Math.random() * (spec[2] - spec[1] + 1));
+      if (spec[0] === "rand") return spec[1] + Math.random() * (spec[2] - spec[1]);
+      if (spec[0] === "add") return valueOf(spec[1], sprite) + valueOf(spec[2], sprite);
+      if (spec[0] === "var") return Number(vars[spec[1]] || 0);
+      if (spec[0] === "elapsed") return Math.round((Date.now() - clockStart) / 1000);
+    }
+    if (spec === "answer") {
+      const n = parseFloat(norm(answer));
+      return Number.isFinite(n) ? n : NaN;
+    }
+    if (spec === "x") return sprite.x;
+    if (spec === "y") return sprite.y;
+    if (typeof spec === "number") return spec;
+    if (Object.prototype.hasOwnProperty.call(vars, spec)) return Number(vars[spec]);
+    const n = parseFloat(spec);
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  function compare(left, op, right, sprite) {
+    const a = valueOf(left, sprite);
+    const b = valueOf(right, sprite);
+    if (op === ">") return a > b;
+    if (op === "<") return a < b;
+    if (op === ">=") return a >= b;
+    return a === b;
+  }
+
+  function hitsColor(sprite, hex) {
+    if (!colorReady) return false;
+    const target = hex.replace("#", "");
+    const tr = parseInt(target.slice(0, 2), 16);
+    const tg = parseInt(target.slice(2, 4), 16);
+    const tb = parseInt(target.slice(4, 6), 16);
+    const box = boundsOf(sprite, 0);
+    const x0 = Math.max(0, Math.floor(box.left + 240));
+    const x1 = Math.min(479, Math.ceil(box.right + 240));
+    const y0 = Math.max(0, Math.floor(180 - box.top));
+    const y1 = Math.min(359, Math.ceil(180 - box.bottom));
+    if (x1 < x0 || y1 < y0) return false;
+    const image = colorCtx.getImageData(x0, y0, x1 - x0 + 1, y1 - y0 + 1).data;
+    const width = x1 - x0 + 1;
+    for (let y = y0; y <= y1; y += 3) {
+      for (let x = x0; x <= x1; x += 3) {
+        const i = ((y - y0) * width + (x - x0)) * 4;
+        if (Math.abs(image[i] - tr) < 36 && Math.abs(image[i + 1] - tg) < 36 && Math.abs(image[i + 2] - tb) < 36) return true;
+      }
+    }
+    return false;
+  }
+
+  function clearSparks() {
+    sparks.splice(0).forEach((spark) => spark.el.remove());
+  }
+
+  async function burst(active, sprite, count) {
+    const costume = sprite.costumes.find((item) => item.name === "爆炸烟花") || sprite.costumes[sprite.costume];
+    const made = [];
+    for (let i = 0; i < count; i++) {
+      const img = document.createElement("img");
+      img.className = "actor";
+      img.alt = "";
+      img.src = costume.src;
+      const width = Math.max(costume.w, 16);
+      const height = Math.max(costume.h, 16);
+      img.style.width = width + "px";
+      img.style.height = height + "px";
+      img.style.zIndex = "6";
+      img.style.filter = "hue-rotate(" + Math.floor(Math.random() * 360) + "deg) saturate(4)";
+      stage.append(img);
+      made.push({ el: img, x: sprite.x, y: sprite.y, vx: Math.random() * 8 - 4, vy: 1 + Math.random() * 4, life: 0, w: width, h: height });
+    }
+    sparks.push(...made);
+    while (active === token && made.some((spark) => !spark.dead)) {
+      made.forEach((spark) => {
+        if (spark.dead) return;
+        spark.x += spark.vx;
+        spark.y += spark.vy;
+        spark.vy -= 0.18;
+        spark.life += 1;
+        spark.el.style.left = (spark.x + 240 - spark.w / 2) + "px";
+        spark.el.style.top = (180 - spark.y - spark.h / 2) + "px";
+        spark.el.style.opacity = String(Math.max(0, 1 - spark.life / 70));
+        if (spark.y < -190 || spark.life > 70) {
+          spark.el.remove();
+          spark.dead = true;
+        }
+      });
+      const still = await sleep(active, 0.03);
+      if (!still) break;
+    }
+    made.forEach((spark) => { if (!spark.dead) spark.el.remove(); });
+  }
+
   async function runList(active, sprite, ops) {
     for (let i = 0; i < ops.length; i++) {
       if (active !== token) return;
@@ -327,8 +471,8 @@ function mountPlayer(lessonNumber) {
     if (active !== token) return;
     const kind = op[0];
     if (kind === "go") {
-      sprite.x = op[1];
-      sprite.y = op[2];
+      sprite.x = valueOf(op[1], sprite);
+      sprite.y = valueOf(op[2], sprite);
       paint(sprite);
     } else if (kind === "point") {
       sprite.dir = Number(op[1]);
@@ -349,7 +493,8 @@ function mountPlayer(lessonNumber) {
       sprite.costume = (sprite.costume + 1) % sprite.costumes.length;
       paint(sprite);
     } else if (kind === "costume") {
-      const index = sprite.costumes.findIndex((costume) => costume.name === op[1]);
+      const wanted = Array.isArray(op[1]) ? String(valueOf(op[1], sprite)) : op[1];
+      const index = sprite.costumes.findIndex((costume) => costume.name === wanted);
       if (index >= 0) sprite.costume = index;
       paint(sprite);
     } else if (kind === "size") {
@@ -365,7 +510,7 @@ function mountPlayer(lessonNumber) {
       sprite.brightness = 0;
       paint(sprite);
     } else if (kind === "wait") {
-      await sleep(active, op[1]);
+      await sleep(active, valueOf(op[1], sprite));
     } else if (kind === "say") {
       showSay(sprite, text(op[1], op[2]));
       const still = await sleep(active, op[3]);
@@ -373,17 +518,20 @@ function mountPlayer(lessonNumber) {
     } else if (kind === "glide") {
       const x0 = sprite.x;
       const y0 = sprite.y;
+      const x1 = valueOf(op[2], sprite);
+      const y1 = valueOf(op[3], sprite);
       const frames = Math.max(1, Math.round(op[1] * 30));
       for (let frame = 1; frame <= frames; frame++) {
         if (active !== token) return;
-        sprite.x = x0 + (op[2] - x0) * frame / frames;
-        sprite.y = y0 + (op[3] - y0) * frame / frames;
+        sprite.x = x0 + (x1 - x0) * frame / frames;
+        sprite.y = y0 + (y1 - y0) * frame / frames;
         paint(sprite);
         await sleep(active, op[1] / frames);
       }
     } else if (kind === "repeat") {
+      const times = Math.max(0, Math.round(valueOf(op[1], sprite)));
       const visual = op[2].length === 1 && op[2][0][0] === "chg";
-      for (let count = 0; count < op[1]; count++) {
+      for (let count = 0; count < times; count++) {
         if (active !== token) return;
         await runList(active, sprite, op[2]);
         if (visual) await sleep(active, 0.016);
@@ -414,11 +562,22 @@ function mountPlayer(lessonNumber) {
       if (hitsSprite(sprite, spriteById(op[1]))) await runList(active, sprite, op[2]);
     } else if (kind === "edge") {
       bounce(sprite);
-    } else if (kind === "sound") {
-      const src = sprite.sounds[op[1]];
+    } else if (kind === "sound" || kind === "soundWait") {
+      const src = (sprite.sounds && sprite.sounds[op[1]]) || (data.sounds && data.sounds[op[1]]);
       if (src) {
         const audio = new Audio(src);
-        audio.play().catch(() => {});
+        if (kind === "soundWait") {
+          await new Promise((resolve) => {
+            const finish = () => resolve();
+            audio.addEventListener("ended", finish);
+            const played = audio.play();
+            if (played) played.catch(finish);
+            pending.push(() => { audio.pause(); finish(); });
+          });
+        } else {
+          const played = audio.play();
+          if (played) played.catch(() => {});
+        }
       }
     } else if (kind === "broadcast") {
       broadcast(active, op[1]);
@@ -432,6 +591,63 @@ function mountPlayer(lessonNumber) {
       note.textContent = text(op[1], op[2]);
     } else if (kind === "stop") {
       halt();
+    } else if (kind === "hide") {
+      sprite.visible = false;
+      paint(sprite);
+    } else if (kind === "show") {
+      sprite.visible = true;
+      paint(sprite);
+    } else if (kind === "turn") {
+      sprite.dir += op[1];
+      paint(sprite);
+    } else if (kind === "gotoMouse") {
+      if (!mouseInside) return;
+      sprite.x = mouseX;
+      sprite.y = mouseY;
+      paint(sprite);
+    } else if (kind === "pointMouse") {
+      if (!mouseInside) return;
+      sprite.dir = Math.atan2(mouseX - sprite.x, mouseY - sprite.y) * 180 / Math.PI;
+      paint(sprite);
+    } else if (kind === "ifDist") {
+      if (!mouseInside) return;
+      const dist = Math.hypot(mouseX - sprite.x, mouseY - sprite.y);
+      if (dist > op[1]) await runList(active, sprite, op[2]);
+    } else if (kind === "ifColor") {
+      if (hitsColor(sprite, op[1])) await runList(active, sprite, op[2]);
+    } else if (kind === "set") {
+      vars[op[1]] = valueOf(op[2], sprite);
+    } else if (kind === "add") {
+      vars[op[1]] = Number(vars[op[1]] || 0) + valueOf(op[2], sprite);
+    } else if (kind === "ifCmp") {
+      await runList(active, sprite, compare(op[1], op[2], op[3], sprite) ? op[4] : (op[5] || []));
+    } else if (kind === "until") {
+      const right = Array.isArray(op[3]) && op[3][0] === "pick" ? valueOf(op[3], sprite) : op[3];
+      let guard = 0;
+      do {
+        if (active !== token || guard >= 80) break;
+        guard += 1;
+        await runList(active, sprite, op[4]);
+      } while (active === token && !compare(op[1], op[2], right, sprite) && guard < 80);
+    } else if (kind === "sayJoin") {
+      const shown = text(op[1] + vars[op[2]] + op[3], op[4] + vars[op[2]] + op[5]);
+      showSay(sprite, shown);
+      const still = await sleep(active, op[6]);
+      if (still && speaker === sprite) hideSay();
+    } else if (kind === "askSum") {
+      const question = vars[op[1]] + " + " + vars[op[2]] + " =？";
+      askText.textContent = question;
+      answerInput.style.width = "76px";
+      answerInput.setAttribute("aria-label", question);
+      answerInput.value = "";
+      ask.hidden = false;
+      answerInput.focus();
+      answer = await new Promise((resolve) => { askWait = resolve; });
+      ask.hidden = true;
+    } else if (kind === "noteVar") {
+      note.textContent = text(op[1] + vars[op[2]] + op[3], op[4] + vars[op[2]] + op[5]);
+    } else if (kind === "sparks") {
+      await burst(active, sprite, op[1]);
     }
   }
 
@@ -440,6 +656,8 @@ function mountPlayer(lessonNumber) {
     halt();
     const active = token;
     restore(keep);
+    vars = {};
+    clockStart = Date.now();
     if (lessonNumber !== 7 && lessonNumber !== 8) note.textContent = "";
     scripts.filter((item) => !item.when).forEach((item) => {
       runList(active, spriteById(item.id), item.ops);
@@ -653,12 +871,252 @@ function buildScripts(n) {
       ["forever", [["move", 5], ["edge"]]]
     ])];
   }
-  return [
-    script("car", [
-      ["go", 0, -100], ["rot", "left-right"], ["point", 90],
-      ["forever", [["move", 5], ["edge"]]]
-    ]),
-    script("car", [["forever", [["next"], ["wait", 0.5]]]]),
-    script("bat", [["forever", [["next"], ["wait", 0.3]]]])
+  if (n === 10) {
+    return [
+      script("car", [
+        ["go", 0, -100], ["rot", "left-right"], ["point", 90],
+        ["forever", [["move", 5], ["edge"]]]
+      ]),
+      script("car", [["forever", [["next"], ["wait", 0.5]]]]),
+      script("bat", [["forever", [["next"], ["wait", 0.3]]]])
+    ];
+  }
+  return laterScripts(n);
+}
+
+function bookSteps() {
+  const page = (size, x, y, a, b, last) => {
+    const ops = [
+      ["show"], ["size", size], ["go", x, y],
+      ["repeat", 2, [["costume", a], ["wait", 1], ["costume", b], ["wait", 1]]],
+      ["wait", 0.5]
+    ];
+    if (last) ops.push(["stop"]);
+    return ops;
+  };
+  const hide = [["hide"], ["wait", 4.5]];
+  return page(80, -4, -108, "开心", "开心1")
+    .concat(page(80, -114, -108, "蜂蜜", "蜂蜜1"))
+    .concat(page(80, 11, -104, "疑问", "疑问1"))
+    .concat(page(80, -34, -84, "害怕", "害怕1"))
+    .concat(page(80, 66, -110, "疑问", "疑问1"))
+    .concat(page(50, 29, -63, "猜数字", "猜数字1"))
+    .concat(page(50, 30, -113, "爬杆", "爬杆1"))
+    .concat(page(80, 8, -14, "吹萨克斯", "吹萨克斯1"))
+    .concat(hide)
+    .concat(hide)
+    .concat(page(60, 82, -63, "告别", "告别1", true));
+}
+
+function laterScripts(n) {
+  const hurt = [
+    ["say", "好疼啊！", "That hurts!", 2],
+    ["stop"]
   ];
+  if (n === 11) {
+    return [
+      script("milo", [["go", -52, -149], ["rot", "left-right"]]),
+      script("milo", [["forever", [
+        ["gotoMouse"],
+        ["ifColor", "#5e4316", hurt],
+        ["ifColor", "#8c6b37", [["say", "终于走出峡谷了！", "I made it out!", 2], ["stop"]]],
+        ["ifTouch", "trap", hurt],
+        ["ifTouch", "spin", hurt]
+      ]]], "click"),
+      script("trap", [["forever", [["next"], ["wait", 1]]]]),
+      script("spin", [["forever", [["turn", 3], ["wait", 0.03]]]])
+    ];
+  }
+  if (n === 12) {
+    const crash = [
+      ["costume", "碎裂"],
+      ["say", "呀，失败了！", "Oh no, I failed!", 1],
+      ["costume", "船"],
+      ["point", 90],
+      ["go", -190, -150]
+    ];
+    return [
+      script("boat", [
+        ["set", "time", 0],
+        ["forever", [["wait", 1], ["add", "time", 1], ["noteVar", "用时 ", "time", " 秒", "Time ", "time", " s"]]]
+      ]),
+      script("boat", [
+        ["costume", "船"], ["point", 90], ["go", -190, -150],
+        ["forever", [
+          ["ifDist", 5, [["pointMouse"], ["move", 2]]],
+          ["ifColor", "#b4ffcd", crash],
+          ["ifTouch", "valve", crash],
+          ["ifColor", "#ffff99", [
+            ["sayJoin", "成功登陆了，我们一共用了", "time", "秒！", "We landed! It took ", "time", " seconds!", 2],
+            ["stop"]
+          ]],
+          ["ifColor", "#f3ffff", [["move", 3]]]
+        ]]
+      ]),
+      script("valve", [["forever", [["turn", 6]]]])
+    ];
+  }
+  if (n === 13) {
+    return [script("guess", [
+      ["go", 0, -50], ["costume", "疑问"],
+      ["set", "n", ["pick", 1, 100]],
+      ["set", "tries", 0],
+      ["repeat", 10, [
+        ["add", "tries", 1],
+        ["ask", "猜猜看，我想的是几呢？在1到100之间哦！", "Guess my number from 1 to 100!", "number"],
+        ["ifCmp", "answer", ">", "n", [
+          ["costume", "高了"], ["say", "太大了！", "Too high!", 1]
+        ], []],
+        ["ifCmp", "answer", "<", "n", [
+          ["costume", "低了"], ["say", "太小了！", "Too low!", 1]
+        ], []],
+        ["ifCmp", "answer", "=", "n", [
+          ["costume", "答对"],
+          ["sayJoin", "恭喜你，答对了！我们一共用了", "tries", "次机会", "You got it! Tries used: ", "tries", "", 2],
+          ["stop"]
+        ], []]
+      ]],
+      ["sayJoin", "太遗憾了，我们的答案是", "n", "", "Too bad. The answer was ", "n", "", 2],
+      ["stop"]
+    ])];
+  }
+  if (n === 14) {
+    const spin = [
+      ["wait", 0.1],
+      ["repeat", ["pick", 1, 10], [["next"], ["wait", 0.05]]]
+    ];
+    return [
+      script("asker", [
+        ["go", 168, 111],
+        ["set", "tries", 0],
+        ["set", "n1", ["pick", 1, 6]],
+        ["set", "n2", ["pick", 1, 6]],
+        ["forever", [
+          ["add", "tries", 1],
+          ["ask", "聪明的小朋友们来算一算下面的数字相加是多少？", "What is the sum of the numbers below?", "number"],
+          ["ifCmp", "answer", "=", ["add", "n1", "n2"], [
+            ["sayJoin", "好厉害，我们用了", "tries", "次，回答正确", "Nice! Correct in ", "tries", " tries", 2],
+            ["stop"]
+          ], [
+            ["say", "不要灰心，再来一次", "Don't give up. Try again", 1]
+          ]]
+        ]]
+      ]),
+      script("example", [["go", -62, 26], ["show"]]),
+      script("die1", [["go", -130, -60]].concat(spin).concat([["costume", ["var", "n1"]]])),
+      script("die2", [["go", 0, -60]].concat(spin).concat([["costume", ["var", "n2"]]]))
+    ];
+  }
+  if (n === 15) {
+    return [script("milo", [
+      ["go", -108, -126], ["costume", "爬树"],
+      ["forever", [
+        ["set", "time", ["elapsed"]],
+        ["set", "a", ["pick", 1, 9]],
+        ["set", "b", ["pick", 1, 9]],
+        ["ifCmp", "y", ">", 110, [
+          ["sayJoin", "小朋友好厉害，用了", "time", "秒吃到了蜂蜜", "You reached the honey in ", "time", " seconds", 2],
+          ["stop"]
+        ], []],
+        ["until", "answer", "=", ["add", "a", "b"], [
+          ["set", "a", ["pick", 1, 9]],
+          ["set", "b", ["pick", 1, 9]],
+          ["askSum", "a", "b"]
+        ]],
+        ["dxy", "y", 30],
+        ["next"]
+      ]]
+    ])];
+  }
+  if (n === 16) {
+    const climb = (id, x, y, step, wait) => script(id, [
+      ["go", x, y], ["point", 90], ["rot", "left-right"],
+      ["forever", [
+        ["dxy", "y", step], ["next"], ["wait", wait],
+        ["ifCmp", "y", ">", 120, [
+          ["say", "胜利了！", "I won!", 2],
+          ["stop"]
+        ], []]
+      ]]
+    ]);
+    return [
+      climb("lion", -92, -98, 2, 0.7),
+      script("bear", [
+        ["go", 38, -93], ["rot", "left-right"], ["point", 90],
+        ["forever", [
+          ["ifCmp", "y", ">", 120, [
+            ["say", "胜利了！", "I won!", 2],
+            ["stop"]
+          ], []]
+        ]]
+      ]),
+      script("bear", [["forever", [
+        ["set", "a", ["pick", 1, 10]],
+        ["set", "b", ["pick", 1, 10]],
+        ["until", "answer", "=", ["add", "a", "b"], [["askSum", "a", "b"]]],
+        ["dxy", "y", 30],
+        ["next"]
+      ]]]),
+      climb("rabbit", 168, -100, 3, 0.5)
+    ];
+  }
+  if (n === 17) {
+    return [script("firework", [
+      ["hide"],
+      ["forever", [
+        ["wait", ["rand", 0.5, 2]],
+        ["show"],
+        ["costume", "烟火"],
+        ["set", "x", ["pick", -180, 180]],
+        ["go", ["var", "x"], -170],
+        ["glide", 1, ["var", "x"], ["pick", 20, 150]],
+        ["sound", "爆炸"],
+        ["hide"],
+        ["costume", "爆炸烟花"],
+        ["sparks", 28]
+      ]]
+    ])];
+  }
+  if (n === 18) {
+    const rise = (id, costume, burst, grow) => script(id, [
+      ["hide"],
+      ["show"],
+      ["forever", [
+        ["costume", costume],
+        ["size", 20],
+        ["go", ["pick", -200, 200], -180],
+        ["until", "y", ">", ["pick", 110, 160], [["dxy", "y", 10], ["wait", 0.03]]],
+        ["costume", burst],
+        ["repeat", 18, [["chg", grow], ["wait", 0.04]]],
+        ["hide"],
+        ["wait", 0.3]
+      ]]
+    ], "finale");
+    return [
+      script("card", [
+        ["show"], ["backdrop", 0], ["point", 90], ["go", 149, -107],
+        ["forever", [
+          ["repeat", 10, [["turn", 1]]],
+          ["repeat", 10, [["turn", -1]]]
+        ]]
+      ]),
+      script("card", [
+        ["hide"], ["wait", 0.5],
+        ["backdrop", 1], ["wait", 0.5],
+        ["backdrop", 2], ["wait", 0.5],
+        ["backdrop", 3],
+        ["broadcast", "finale"]
+      ], "click"),
+      rise("fw1", "烟花1", "生日快乐-", 8),
+      rise("fw2", "烟花2", "铃铛烟花", 7)
+    ];
+  }
+  if (n === 19 || n === 20) {
+    return [
+      script("milo", [["backdrop", 0], ["forever", [["wait", 4.5], ["nextBackdrop"]]]]),
+      script("milo", [["forever", [["soundWait", "绘本BGM"]]]]),
+      script("milo", bookSteps())
+    ];
+  }
+  return [];
 }
