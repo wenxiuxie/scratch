@@ -314,6 +314,9 @@ h3 { margin: 18px 0 8px; font-size: 20px; }
 .sensing { background: var(--sensing); }
 .control { background: var(--control); color: #3a2500; }
 .sound { background: var(--sound); }
+.variable { background: #ff8c1a; }
+.hat.control { background: var(--control); color: #3a2500; }
+.play:empty { display: none; }
 
 .slot {
   background: #fff;

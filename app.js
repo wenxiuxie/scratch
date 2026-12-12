@@ -71,6 +71,27 @@ const UI = {
     backdrop: "换成",
     backdropTail: "背景",
     nextBackdrop: "下一个背景",
+    click: "当角色被点击",
+    hide: "隐藏",
+    show: "显示",
+    turn: "向右转",
+    turnLeft: "向左转",
+    deg: "度",
+    until: "重复执行直到",
+    whenBack: "当背景换成",
+    goto: "移到",
+    pointAt: "面向",
+    chgEffect: "将",
+    chgEffectTail: "特效增加",
+    setVar: "将",
+    setVarMid: "设为",
+    changeVar: "将",
+    changeVarMid: "增加",
+    clone: "克隆",
+    whenClone: "当作为克隆体启动时",
+    delClone: "删除此克隆体",
+    soundUntil: "播放声音",
+    soundUntilTail: "等待播完",
     blank: "……",
     notes: {
       hat: "一点绿旗，程序从头开始。",
@@ -102,6 +123,20 @@ const UI = {
       touching: "判断有没有碰到颜色、墙壁或别的角色。",
       dxy: "只改变 x 或 y，用来上下左右走一步。",
       backdrop: "舞台换成另一张背景。",
+      nextBackdrop: "换成下一张背景。",
+      click: "一点这个角色，这一段才开始。",
+      hide: "角色从舞台上消失。",
+      show: "角色重新出现。",
+      turn: "向右转或向左转一个角度。",
+      until: "一直做里面的积木，直到条件成立。",
+      whenBack: "背景换成某一张时，才开始这一段。",
+      goto: "立刻移到鼠标指针或另一个角色。",
+      setVar: "把一个变量改成一个数。",
+      changeVar: "在变量现在的数上再加一点。",
+      clone: "复制一个和自己一样的角色。",
+      whenClone: "每一个复制出来的角色，从这里开始。",
+      delClone: "这个复制出来的角色消失。",
+      soundUntil: "把声音播完，再运行后面的积木。",
       wait2: ""
     }
   },
@@ -177,6 +212,27 @@ const UI = {
     backdrop: "switch backdrop to",
     backdropTail: "",
     nextBackdrop: "next backdrop",
+    click: "when this sprite clicked",
+    hide: "hide",
+    show: "show",
+    turn: "turn right",
+    turnLeft: "turn left",
+    deg: "degrees",
+    until: "repeat until",
+    whenBack: "when backdrop switches to",
+    goto: "go to",
+    pointAt: "point towards",
+    chgEffect: "change",
+    chgEffectTail: "effect by",
+    setVar: "set",
+    setVarMid: "to",
+    changeVar: "change",
+    changeVarMid: "by",
+    clone: "create clone of",
+    whenClone: "when I start as a clone",
+    delClone: "delete this clone",
+    soundUntil: "play sound",
+    soundUntilTail: "until done",
     blank: "…",
     notes: {
       hat: "The program starts when the green flag is clicked.",
@@ -207,7 +263,21 @@ const UI = {
       ifkey: "Do the inside blocks while a key is pressed.",
       touching: "Check for a color, a wall, or another sprite.",
       dxy: "Change only x or only y, for one step.",
-      backdrop: "The stage switches to another backdrop."
+      backdrop: "The stage switches to another backdrop.",
+      nextBackdrop: "Switch to the next backdrop.",
+      click: "This script starts when the sprite is clicked.",
+      hide: "The sprite disappears.",
+      show: "The sprite appears again.",
+      turn: "Turn right or left by an angle.",
+      until: "Keep doing the inside blocks until the condition is true.",
+      whenBack: "This script starts when the backdrop changes to one picture.",
+      goto: "Jump to the mouse pointer or another sprite.",
+      setVar: "Set a variable to a number.",
+      changeVar: "Add to the number a variable already has.",
+      clone: "Make a copy of this sprite.",
+      whenClone: "Each copy starts here.",
+      delClone: "This copy disappears.",
+      soundUntil: "Finish the sound before the next block."
     }
   }
 };
@@ -223,7 +293,7 @@ function el(tag, className, text) {
   return node;
 }
 function slot(value) {
-  return el("span", "slot", value);
+  return el("span", "slot", tx(value));
 }
 function nowrap(nodes) {
   const span = el("span");
@@ -285,7 +355,21 @@ function blank(type) {
     ifkey: () => cBlock(block("control", [u.ifWord + " ", slot(u.key + " " + b), " " + u.thenWord]), []),
     touching: () => block("sensing", [slot(b)]),
     dxy: () => block("motion", [u.dxy + " ", slot("x"), " " + u.dxyMid + " ", slot(b)]),
-    backdrop: () => block("looks", [u.backdrop + " ", slot(b), u.backdropTail ? " " + u.backdropTail : ""])
+    backdrop: () => block("looks", [u.backdrop + " ", slot(b), u.backdropTail ? " " + u.backdropTail : ""]),
+    nextBackdrop: () => block("looks", [u.nextBackdrop]),
+    click: () => block("hat event", [u.click]),
+    hide: () => block("looks", [u.hide]),
+    show: () => block("looks", [u.show]),
+    turn: () => block("motion", [u.turn + " ", slot(b), " " + u.deg]),
+    until: () => cBlock(block("control", [u.until + " ", slot(b)]), []),
+    whenBack: () => block("hat event", [u.whenBack + " ", slot(b)]),
+    goto: () => block("motion", [u.goto + " ", slot(b)]),
+    setVar: () => block("variable", [u.setVar + " ", slot(b), " " + u.setVarMid + " ", slot(b)]),
+    changeVar: () => block("variable", [u.changeVar + " ", slot(b), " " + u.changeVarMid + " ", slot(b)]),
+    clone: () => block("control", [u.clone + " ", slot(b)]),
+    whenClone: () => block("hat control", [u.whenClone]),
+    delClone: () => block("control", [u.delClone]),
+    soundUntil: () => block("sound", [u.soundUntil + " ", slot(b), " " + u.soundUntilTail])
   };
   const make = map[type] || map.hat;
   const node = make();
@@ -297,6 +381,20 @@ function draw(node) {
   const u = ui();
   const t = node.t;
   if (t === "hat") return block("hat event", [u.hat]);
+  if (t === "click") return block("hat event", [u.click]);
+  if (t === "hide") return block("looks", [u.hide]);
+  if (t === "show") return block("looks", [u.show]);
+  if (t === "turn") return block("motion", [(node.dir === "left" ? u.turnLeft : u.turn) + " ", slot(node.n), " " + u.deg]);
+  if (t === "until") return cBlock(block("control", [u.until + " ", bool(tx(node.cond))]), (node.body || []).map(draw));
+  if (t === "whenBack") return block("hat event", [u.whenBack + " ", slot(tx(node.name))]);
+  if (t === "goto") return block("motion", [u.goto + " ", slot(node.to)]);
+  if (t === "pointAt") return block("motion", [u.pointAt + " ", slot(node.to)]);
+  if (t === "chgEffect") return block("looks", [u.chgEffect + " ", slot(node.name), " " + u.chgEffectTail + " ", slot(node.n)]);
+  if (t === "setVar") return block("variable", [u.setVar + " ", slot(tx(node.name)), " " + u.setVarMid + " ", slot(tx(node.n))]);
+  if (t === "changeVar") return block("variable", [u.changeVar + " ", slot(tx(node.name)), " " + u.changeVarMid + " ", slot(tx(node.n))]);
+  if (t === "clone") return block("control", [u.clone + " ", slot(tx(node.who || pair("自己", "myself")))]);
+  if (t === "whenClone") return block("hat control", [u.whenClone]);
+  if (t === "delClone") return block("control", [u.delClone]);
   if (t === "rot") return block("motion", [u.rot + " ", slot(u.rotVal)]);
   if (t === "go") return block("motion", [u.go + " x: ", slot(node.x), " y: ", slot(node.y)]);
   if (t === "point") return block("motion", [u.point + " ", slot(node.d)]);
@@ -327,7 +425,8 @@ function draw(node) {
   if (t === "ifkey") return cBlock(block("control", [u.ifWord + " ", bool(u.key + " " + tx(node.k)), " " + u.thenWord]), (node.body || []).map(draw));
   if (t === "glide") return block("motion", [nowrap([u.glide + " ", slot(node.s), " " + u.glideMid]), nowrap(["x: ", slot(node.x), " y: ", slot(node.y)])]);
   if (t === "stop") return block("control", [u.stop + " ", slot(tx(node.what))]);
-  if (t === "sound") return block("sound", [u.sound]);
+  if (t === "sound") return block("sound", node.name ? [u.sound + " ", slot(tx(node.name))] : [u.sound]);
+  if (t === "soundUntil") return block("sound", [u.soundUntil + " ", slot(tx(node.name)), " " + u.soundUntilTail]);
   if (t === "whenB") return block("hat event", [u.whenB + " ", slot(tx(node.name))]);
   if (t === "broadcast") return block("event", [u.broadcast + " ", slot(tx(node.name))]);
   if (t === "edge") return block("motion", [u.edge]);

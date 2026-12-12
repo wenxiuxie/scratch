@@ -582,6 +582,715 @@ window.LESSONS = [
         ]]
       }
     ]
+  },
+  {
+    n: 11,
+    title: pair("穿越峡谷", "Cross the canyon"),
+    sb3: "../S1-1 Scratch入门篇/第11课：穿越峡谷/第11课：穿越峡谷.sb3",
+    lead: pair("米乐熊跟着鼠标走过峡谷。碰到岩壁或电流会喊疼，走到出口才算成功。", "Milo follows the mouse through the canyon. Walls and currents hurt. The exit means he made it."),
+    task: pair("绿旗先把米乐熊放到起点。点击他以后，他一直移到鼠标指针。碰到深色岩壁、电流陷阱或旋转电流，就说「好疼啊！」并停止全部。碰到出口的颜色，就说「终于走出峡谷了！」并停止全部。", "The green flag places Milo at the start. After he is clicked, he keeps going to the mouse pointer. Dark rock, the current trap, or the spinning current makes him say it hurts and stop all. The exit color makes him say he is out, then stop all."),
+    flow: [
+      { kind: "event", text: pair("绿旗：移到起点，左右翻转", "Flag: go to the start, left-right") },
+      { kind: "event", text: pair("点击米乐熊", "Click Milo") },
+      { kind: "control", text: pair("重复执行：移到鼠标指针", "Forever: go to the mouse pointer") },
+      { kind: "control", text: pair("碰到岩壁或电流：说好疼，停止全部", "Touch a wall or a current: say it hurts, stop all") },
+      { kind: "control", text: pair("碰到出口：说终于走出峡谷了，停止全部", "Touch the exit: say he is out, stop all") },
+      { kind: "looks", text: pair("电流陷阱一直换造型，旋转电流一直右转", "The trap keeps changing costume. The spinning current keeps turning right") }
+    ],
+    modules: ["hat", "go", "rot", "click", "forever", "goto", "if", "say", "stop", "next", "turn"],
+    hints: [
+      pair("米乐熊第一条：绿旗，移到 x -52、y -149，旋转方式设为左右翻转。", "Milo, script 1: flag, go to x -52 y -149, set rotation style to left-right."),
+      pair("第二条从「当角色被点击」开始，外面套一个重复执行，里面先移到鼠标指针。", "Script 2 starts with when this sprite clicked. Wrap a forever around go to mouse pointer."),
+      pair("还在这个重复执行里：如果碰到深色岩壁，说「好疼啊！」2 秒，停止全部。碰到电流陷阱、碰到旋转电流，也是同样两块。", "Still inside forever: if touching the dark rock, say it hurts for 2 seconds, then stop all. Touching the current trap or the spinning current uses the same two blocks."),
+      pair("如果碰到出口那块浅一点的颜色，说「终于走出峡谷了！」2 秒，停止全部。", "If touching the lighter exit color, say he finally left the canyon for 2 seconds, then stop all."),
+      pair("电流陷阱：绿旗，重复执行，下一个造型，等待 1 秒。旋转电流：绿旗，重复执行，右转 1 度，等待 0.01 秒。", "Current trap: flag, forever, next costume, wait 1 second. Spinning current: flag, forever, turn right 1 degree, wait 0.01 seconds.")
+    ],
+    upgrade: [
+      pair("给出口再加一句别的话，或者把「好疼啊」换成你自己的句子。", "Give the exit another line, or change the hurt line to your own words.")
+    ],
+    create: [
+      pair("再加一个不能碰的障碍，碰到它也要停下来。", "Add another obstacle that also stops the game when Milo touches it.")
+    ],
+    sprites: [
+      {
+        name: pair("米乐熊", "Milo"),
+        stacks: [
+          [{ t: "hat" }, { t: "go", x: -52, y: -149 }, { t: "rot" }],
+          [
+            { t: "click" },
+            { t: "forever", body: [
+              { t: "goto", to: pair("鼠标指针", "mouse pointer") },
+              { t: "if", cond: pair("碰到颜色 岩壁", "touching color wall"), body: [
+                { t: "say", m: pair("好疼啊！", "That hurts!"), s: 2 },
+                { t: "stop", what: pair("全部", "all") }
+              ]},
+              { t: "if", cond: pair("碰到颜色 出口", "touching color exit"), body: [
+                { t: "say", m: pair("终于走出峡谷了！", "I made it out!"), s: 2 },
+                { t: "stop", what: pair("全部", "all") }
+              ]},
+              { t: "if", cond: pair("碰到 电流陷阱", "touching Current trap"), body: [
+                { t: "say", m: pair("好疼啊！", "That hurts!"), s: 2 },
+                { t: "stop", what: pair("全部", "all") }
+              ]},
+              { t: "if", cond: pair("碰到 旋转电流", "touching Spinning current"), body: [
+                { t: "say", m: pair("好疼啊！", "That hurts!"), s: 2 },
+                { t: "stop", what: pair("全部", "all") }
+              ]}
+            ]}
+          ]
+        ]
+      },
+      {
+        name: pair("电流陷阱", "Current trap"),
+        stacks: [[{ t: "hat" }, { t: "forever", body: [{ t: "next" }, { t: "wait", n: 1 }] }]]
+      },
+      {
+        name: pair("旋转电流", "Spinning current"),
+        stacks: [[{ t: "hat" }, { t: "forever", body: [{ t: "turn", n: 1 }, { t: "wait", n: 0.01 }] }]]
+      }
+    ]
+  },
+  {
+    n: 12,
+    title: pair("海峡竞速", "Strait race"),
+    sb3: "../S1-1 Scratch入门篇/第12课：海峡竞速/第12课：海峡竞速.sb3",
+    lead: pair("小船跟着鼠标开过海峡。浅绿色和水阀会把船撞碎，黄色海岸才算登陆。", "The boat follows the mouse across the strait. Pale green and the valve smash the boat. The yellow shore is the finish."),
+    task: pair("舞台用变量 time 每秒加 1。小船离鼠标超过 5 就面向鼠标并移动 2 步。碰到浅绿色或水阀就换成碎裂、说失败、再回到起点。碰到黄色就说出用了多少秒并停止全部。碰到很浅的水面再多走 3 步。", "The stage adds 1 to time every second. If the boat is more than 5 from the mouse, it points toward the mouse and moves 2 steps. Pale green or the valve switches to the smashed costume, says it failed, and returns to the start. Yellow says how many seconds it took and stops all. The pale current adds 3 more steps."),
+    flow: [
+      { kind: "event", text: pair("舞台：time 设为 0，然后每等 1 秒加 1", "Stage: set time to 0, then add 1 after each 1 second wait") },
+      { kind: "event", text: pair("小船回到左下角，面向右边", "The boat returns to the lower left and points right") },
+      { kind: "motion", text: pair("离鼠标远就面向鼠标，再移动", "When far from the mouse, point toward it, then move") },
+      { kind: "looks", text: pair("碰到浅绿色或水阀：碎裂，说失败，回到起点", "Pale green or the valve: smash, say it failed, go back") },
+      { kind: "looks", text: pair("碰到黄色：说出用时，停止全部", "Yellow: say the time, stop all") },
+      { kind: "motion", text: pair("水阀一直向右转", "The valve keeps turning right") }
+    ],
+    modules: ["hat", "setVar", "forever", "wait", "changeVar", "costume", "point", "go", "if", "move", "say", "stop", "turn"],
+    hints: [
+      pair("先在舞台上建变量 time。舞台脚本：绿旗，将 time 设为 0，重复执行，等待 1 秒，将 time 增加 1。", "Make a stage variable named time. Stage script: flag, set time to 0, forever, wait 1 second, change time by 1."),
+      pair("小船：绿旗，换成造型「船」，面向 90 度，移到 x -190、y -150。", "Boat: flag, switch costume to boat, point in direction 90, go to x -190 y -150."),
+      pair("重复执行里，如果到鼠标的距离大于 5，就面向鼠标指针，移动 2 步。", "Inside forever, if the distance to the mouse is greater than 5, point toward the mouse pointer and move 2 steps."),
+      pair("如果碰到浅绿色，或者碰到水阀：换成「碎裂」，说「呀，失败了！」1 秒，再换回「船」，面向 0 度，移回 x -190、y -150。", "If touching pale green or touching the valve: switch to smashed, say the failure line for 1 second, switch back to the boat, point in direction 0, go back to x -190 y -150."),
+      pair("如果碰到黄色：说「成功登陆了，我们一共用了」接上 time 再接「秒！」，停 2 秒，停止全部。如果碰到很浅的水面，再移动 3 步。水阀自己重复向右转 1 度。", "If touching yellow: say the landing line joined with time and the word for seconds, wait 2 seconds, stop all. If touching the pale current, move 3 more steps. The valve forever turns right 1 degree.")
+    ],
+    upgrade: [
+      pair("把移动的步数改小一点，海峡会更难开过去。", "Make the move steps smaller so the strait is harder to cross.")
+    ],
+    create: [
+      pair("再加一个会挡路的角色，碰到它也要重新开始。", "Add another sprite that blocks the way and sends the boat back to the start.")
+    ],
+    sprites: [
+      {
+        name: pair("舞台", "Stage"),
+        stacks: [[
+          { t: "hat" },
+          { t: "setVar", name: "time", n: 0 },
+          { t: "forever", body: [{ t: "wait", n: 1 }, { t: "changeVar", name: "time", n: 1 }] }
+        ]]
+      },
+      {
+        name: pair("小船", "Boat"),
+        stacks: [[
+          { t: "hat" },
+          { t: "costume", name: pair("船", "boat") },
+          { t: "point", d: "90" },
+          { t: "go", x: -190, y: -150 },
+          { t: "forever", body: [
+            { t: "if", cond: pair("到鼠标的距离 > 5", "distance to mouse > 5"), body: [
+              { t: "pointAt", to: pair("鼠标指针", "mouse pointer") },
+              { t: "move", n: 2 }
+            ]},
+            { t: "if", cond: pair("碰到浅绿色 或 碰到水阀", "touching pale green or valve"), body: [
+              { t: "costume", name: pair("碎裂", "smashed") },
+              { t: "say", m: pair("呀，失败了！", "Oh no, I failed!"), s: 1 },
+              { t: "costume", name: pair("船", "boat") },
+              { t: "point", d: "0" },
+              { t: "go", x: -190, y: -150 }
+            ]},
+            { t: "if", cond: pair("碰到颜色 黄色海岸", "touching color yellow shore"), body: [
+              { t: "say", m: pair("成功登陆了，我们一共用了 time 秒！", "We landed! It took time seconds!"), s: 2 },
+              { t: "stop", what: pair("全部", "all") }
+            ]},
+            { t: "if", cond: pair("碰到很浅的水面", "touching the pale current"), body: [{ t: "move", n: 3 }] }
+          ]}
+        ]]
+      },
+      {
+        name: pair("水阀", "Valve"),
+        stacks: [[{ t: "hat" }, { t: "forever", body: [{ t: "turn", n: 1 }] }]]
+      }
+    ],
+    codeNote: pair("速度更快的那一块，是再移动 3 步，只有碰到很浅的水面才发生。", "The faster stretch is another move of 3 steps, and it runs only on the pale current.")
+  },
+  {
+    n: 13,
+    title: pair("猜数字", "Guess the number"),
+    sb3: "../S1-1 Scratch入门篇/第13课：猜数字/第13课：猜数字.sb3",
+    lead: pair("角色心里想一个 1 到 100 的数。你有 10 次机会，它会告诉你太大还是太小。", "The sprite picks a number from 1 to 100. You have 10 tries, and it tells you too high or too low."),
+    task: pair("绿旗后把「数字」设成 1 到 100 的随机数，「次数」设为 0，换成疑问造型。重复 10 次：次数加 1，询问猜的数。比数字大就换「高了」并说太大了；比数字小说太小了；相等就说用了几次并停止全部。10 次都没猜中，就说出答案并停止全部。", "After the flag, set 数字 to a random number from 1 to 100, set 次数 to 0, and switch to the question costume. Repeat 10 times: add 1 to 次数 and ask for a guess. Too high switches to the high costume. Too low says too small. Equal says how many tries and stops all. After 10 misses, say the answer and stop all."),
+    flow: [
+      { kind: "event", text: pair("移到舞台下方，换成疑问造型", "Go to the lower stage and switch to the question costume") },
+      { kind: "control", text: pair("数字设为 1 到 100 的随机数，次数设为 0", "Set the secret to a random 1–100, and tries to 0") },
+      { kind: "control", text: pair("重复 10 次：次数加 1，询问", "Repeat 10: add 1 to tries, then ask") },
+      { kind: "control", text: pair("太大、太小、答对，三种说法", "Three replies: too high, too low, correct") },
+      { kind: "looks", text: pair("10 次用完，说出答案", "After 10 tries, say the answer") }
+    ],
+    modules: ["hat", "go", "costume", "setVar", "repeat", "changeVar", "ask", "if", "say", "stop"],
+    hints: [
+      pair("角色先移到 x 0、y -50，换成造型「疑问」。新建变量「数字」和「次数」。", "Go to x 0 y -50 and switch costume to the question mark. Make variables 数字 and 次数."),
+      pair("将数字设为 1 到 100 的随机数，将次数设为 0。", "Set 数字 to a random number from 1 to 100. Set 次数 to 0."),
+      pair("重复执行 10 次。里面先将次数增加 1，再询问「猜猜看，我想的是几呢？在 1 到 100 之间哦！」并等待。", "Repeat 10. Inside, change 次数 by 1, then ask the guess question and wait."),
+      pair("如果回答大于数字：换成「高了」，说「太大了！」1 秒。如果回答小于数字：换成「低了」，说「太小了！」1 秒。", "If answer is greater than 数字: switch to the high costume and say too high for 1 second. If answer is less: switch to the low costume and say too low for 1 second."),
+      pair("如果回答等于数字：换成「答对」，说「恭喜你，答对了！我们一共用了」接上次数再接「次机会」，然后停止全部。重复执行的外面：说「太遗憾了，我们的答案是」接上数字，再停止全部。", "If answer equals 数字: switch to the correct costume, say the congratulations line joined with 次数, then stop all. After the repeat: say the answer line joined with 数字, then stop all.")
+    ],
+    upgrade: [
+      pair("把机会改成 7 次，或者把范围改成 1 到 50。", "Change the tries to 7, or change the range to 1–50.")
+    ],
+    create: [
+      pair("答对的时候，让角色换一个更大的造型，或者播放一段声音。", "When the guess is right, switch to a bigger costume or play a sound.")
+    ],
+    sprites: [
+      {
+        name: pair("角色1", "Sprite 1"),
+        stacks: [[
+          { t: "hat" },
+          { t: "go", x: 0, y: -50 },
+          { t: "costume", name: pair("疑问", "question") },
+          { t: "setVar", name: pair("数字", "number"), n: pair("1 到 100 的随机数", "pick random 1 to 100") },
+          { t: "setVar", name: pair("次数", "tries"), n: 0 },
+          { t: "repeat", n: 10, body: [
+            { t: "changeVar", name: pair("次数", "tries"), n: 1 },
+            { t: "ask", q: pair("猜猜看，我想的是几呢？在1~100之间哦！", "Guess my number from 1 to 100!") },
+            { t: "if", cond: pair("回答 > 数字", "answer > number"), body: [
+              { t: "costume", name: pair("高了", "too high") },
+              { t: "say", m: pair("太大了！", "Too high!"), s: 1 }
+            ]},
+            { t: "if", cond: pair("回答 < 数字", "answer < number"), body: [
+              { t: "costume", name: pair("低了", "too low") },
+              { t: "say", m: pair("太小了！", "Too low!"), s: 1 }
+            ]},
+            { t: "if", cond: pair("回答 = 数字", "answer = number"), body: [
+              { t: "costume", name: pair("答对", "correct") },
+              { t: "say", m: pair("恭喜你，答对了！我们一共用了次数次机会", "You got it! Tries used: 次数"), s: 1 },
+              { t: "stop", what: pair("全部", "all") }
+            ]}
+          ]},
+          { t: "say", m: pair("太遗憾了，我们的答案是数字", "Too bad. The answer was 数字"), s: 1 },
+          { t: "stop", what: pair("全部", "all") }
+        ]]
+      }
+    ]
+  },
+  {
+    n: 14,
+    title: pair("思维图形", "Number patterns"),
+    sb3: "../S1-1 Scratch入门篇/第14课：思维图形/第14课：思维图形.sb3",
+    lead: pair("两颗骰子先转一转，再停在两个随机点数上。把它们加起来。", "Two dice spin, then stop on two random numbers. Add them."),
+    task: pair("询问角色记下答题次数，并把数字 1、数字 2 设成 1 到 6 的随机数。一直询问两数相加是多少。答对就说出用了几次并停止全部，答错就说再来一次。两颗骰子各自先快速换造型，再换成自己那个数字的造型。", "The asker counts attempts and sets 数字1 and 数字2 to random numbers from 1 to 6. It keeps asking for the sum. A correct answer says how many tries and stops all. A wrong answer says to try again. Each die flips costumes quickly, then switches to the costume of its number."),
+    flow: [
+      { kind: "event", text: pair("数字 1 和数字 2 各取 1 到 6", "Pick 1–6 for each number") },
+      { kind: "sensing", text: pair("询问相加是多少", "Ask for the sum") },
+      { kind: "control", text: pair("答对就停止，答错就鼓励再来", "Stop when correct, encourage another try when wrong") },
+      { kind: "looks", text: pair("骰子先快转，再停在对应点数", "The dice spin quickly, then stop on their numbers") }
+    ],
+    modules: ["hat", "go", "setVar", "forever", "changeVar", "ask", "ifelse", "say", "stop", "wait", "repeat", "next", "costume", "show"],
+    hints: [
+      pair("询问角色移到 x 168、y 111。将答题次数设为 0。将数字1、数字2 都设为 1 到 6 的随机数。", "Move the asker to x 168 y 111. Set 答题次数 to 0. Set both 数字1 and 数字2 to a random number from 1 to 6."),
+      pair("重复执行：答题次数增加 1，询问「聪明的小朋友们来算一算下面的数字相加是多少？」并等待。", "Forever: change 答题次数 by 1, then ask for the sum and wait."),
+      pair("如果回答等于数字1加数字2，就说「好厉害，我们用了」接上答题次数再接「次，回答正确」，然后停止全部。否则说「不要灰心，再来一次」1 秒。", "If answer equals 数字1 + 数字2, say the success line joined with 答题次数, then stop all. Else say to try again for 1 second."),
+      pair("示例角色：绿旗，移到 x -62、y 26，显示。", "Example sprite: flag, go to x -62 y 26, show."),
+      pair("骰子1 先等待 0.1 秒，移到 x -130、y -60。重复随机 1 到 10 次：下一个造型，等待 0.05 秒。最后换成数字1 对应的造型。骰子2 移到 x 0、y -60，最后换成数字2。", "Die 1 waits 0.1 seconds, goes to x -130 y -60, repeats a random 1 to 10 times of next costume and wait 0.05, then switches costume to 数字1. Die 2 goes to x 0 y -60 and ends on 数字2.")
+    ],
+    upgrade: [
+      pair("把加法改成减法，记得让大的数在前面。", "Change the sum to a difference, and keep the larger number first.")
+    ],
+    create: [
+      pair("再加一颗骰子，问三个数加起来是多少。", "Add a third die and ask for the sum of three numbers.")
+    ],
+    sprites: [
+      {
+        name: pair("询问", "Asker"),
+        stacks: [[
+          { t: "hat" },
+          { t: "go", x: 168, y: 111 },
+          { t: "setVar", name: pair("答题次数", "tries"), n: 0 },
+          { t: "setVar", name: pair("数字1", "number 1"), n: pair("1 到 6 的随机数", "pick random 1 to 6") },
+          { t: "setVar", name: pair("数字2", "number 2"), n: pair("1 到 6 的随机数", "pick random 1 to 6") },
+          { t: "forever", body: [
+            { t: "changeVar", name: pair("答题次数", "tries"), n: 1 },
+            { t: "ask", q: pair("聪明的小朋友们来算一算下面的数字相加是多少？", "What is the sum of the numbers below?") },
+            { t: "ifelse", cond: pair("回答 = 数字1 + 数字2", "answer = number 1 + number 2"),
+              yes: [
+                { t: "say", m: pair("好厉害，我们用了答题次数次，回答正确", "Nice! Correct in 答题次数 tries"), s: 1 },
+                { t: "stop", what: pair("全部", "all") }
+              ],
+              no: [{ t: "say", m: pair("不要灰心，再来一次", "Don't give up. Try again"), s: 1 }]
+            }
+          ]}
+        ]]
+      },
+      {
+        name: pair("骰子1", "Die 1"),
+        stacks: [[
+          { t: "hat" },
+          { t: "wait", n: 0.1 },
+          { t: "go", x: -130, y: -60 },
+          { t: "repeat", n: pair("1 到 10 的随机数", "pick random 1 to 10"), body: [{ t: "next" }, { t: "wait", n: 0.05 }] },
+          { t: "costume", name: pair("数字1", "number 1") }
+        ]]
+      },
+      {
+        name: pair("骰子2", "Die 2"),
+        stacks: [[
+          { t: "hat" },
+          { t: "wait", n: 0.1 },
+          { t: "go", x: 0, y: -60 },
+          { t: "repeat", n: pair("1 到 10 的随机数", "pick random 1 to 10"), body: [{ t: "next" }, { t: "wait", n: 0.05 }] },
+          { t: "costume", name: pair("数字2", "number 2") }
+        ]]
+      }
+    ]
+  },
+  {
+    n: 15,
+    title: pair("速算爬树", "Speed-math climb"),
+    sb3: "../S1-1 Scratch入门篇/第15课：速算爬树/第15课：速算爬树.sb3",
+    lead: pair("算对一道加法，米乐熊就往上爬一截。爬到蜂蜜那里，会告诉你用了多少秒。", "Each correct sum lifts Milo one step. At the honey, he tells you how many seconds it took."),
+    task: pair("米乐熊从树下开始，造型是爬树。一直检查：如果 y 大于 110，就说出计时器的秒数并停止全部。否则一直换新的 a、b，询问 a+b，直到答对，再将 y 增加 30，换下一个造型。", "Milo starts under the tree in the climbing costume. Forever: if y is greater than 110, say the timer seconds and stop all. Otherwise keep picking new a and b and asking a+b until the answer is right, then change y by 30 and go to the next costume."),
+    flow: [
+      { kind: "event", text: pair("移到树下，换成爬树造型", "Go under the tree and switch to the climbing costume") },
+      { kind: "sensing", text: pair("记下计时器，并抽出两个 1 到 9 的数", "Read the timer and pick two numbers from 1 to 9") },
+      { kind: "control", text: pair("爬得够高就报时并停止", "High enough: say the time and stop") },
+      { kind: "sensing", text: pair("没答对就换题，再问一次", "A wrong answer gets a new question") },
+      { kind: "motion", text: pair("答对就向上 30，换造型", "A right answer moves up 30 and changes costume") }
+    ],
+    modules: ["hat", "go", "costume", "forever", "setVar", "if", "say", "stop", "until", "ask", "dxy", "next"],
+    hints: [
+      pair("绿旗，移到 x -108、y -126，换成造型「爬树」。变量有：时间、a、b。", "Flag, go to x -108 y -126, switch costume to climbing. Variables: 时间, a, and b."),
+      pair("重复执行一开始，就把时间设为计时器四舍五入后的数，a 和 b 各设为 1 到 9 的随机数。", "At the start of forever, set 时间 to the timer rounded, and set a and b each to a random number from 1 to 9."),
+      pair("如果 y 坐标大于 110，说「小朋友好厉害，用了」接上时间再接「秒吃到了蜂蜜」，停 2 秒，停止全部。", "If y position is greater than 110, say the honey line joined with 时间 for 2 seconds, then stop all."),
+      pair("重复执行直到回答等于 a+b。里面重新抽 a 和 b，再询问「a + b =？」并等待。", "Repeat until answer equals a+b. Inside, pick a and b again, then ask a + b = ? and wait."),
+      pair("答对以后，将 y 增加 30，下一个造型。", "After a correct answer, change y by 30 and go to the next costume.")
+    ],
+    upgrade: [
+      pair("把每次上升改成 20，看看要多答几题才能到蜂蜜。", "Change each climb to 20 and see how many more answers it takes to reach the honey.")
+    ],
+    create: [
+      pair("加一个倒计时。时间到了还没爬到，就说没吃到蜂蜜。", "Add a countdown. If time runs out before the top, say the honey was missed.")
+    ],
+    sprites: [
+      {
+        name: pair("米乐熊", "Milo"),
+        stacks: [[
+          { t: "hat" },
+          { t: "go", x: -108, y: -126 },
+          { t: "costume", name: pair("爬树", "climbing") },
+          { t: "forever", body: [
+            { t: "setVar", name: pair("时间", "time"), n: pair("计时器四舍五入", "timer rounded") },
+            { t: "setVar", name: "a", n: pair("1 到 9 的随机数", "pick random 1 to 9") },
+            { t: "setVar", name: "b", n: pair("1 到 9 的随机数", "pick random 1 to 9") },
+            { t: "if", cond: pair("y 坐标 > 110", "y position > 110"), body: [
+              { t: "say", m: pair("小朋友好厉害，用了时间秒吃到了蜂蜜", "You reached the honey in 时间 seconds"), s: 2 },
+              { t: "stop", what: pair("全部", "all") }
+            ]},
+            { t: "until", cond: pair("回答 = a + b", "answer = a + b"), body: [
+              { t: "setVar", name: "a", n: pair("1 到 9 的随机数", "pick random 1 to 9") },
+              { t: "setVar", name: "b", n: pair("1 到 9 的随机数", "pick random 1 to 9") },
+              { t: "ask", q: pair("a + b =？", "a + b = ?") }
+            ]},
+            { t: "dxy", axis: "y", n: 30 },
+            { t: "next" }
+          ]}
+        ]]
+      }
+    ]
+  },
+  {
+    n: 16,
+    title: pair("爬杆大比拼", "Pole-climbing race"),
+    sb3: "../S1-1 Scratch入门篇/第16课：爬杆大比拼/第16课：爬杆大比拼.sb3",
+    lead: pair("狮子和兔子自己往上爬。熊要你算对加法，才向上一截。谁先到顶，谁说胜利了。", "The lion and the rabbit climb by themselves. The bear climbs only when you answer an addition. Whoever reaches the top first says they won."),
+    task: pair("三个角色都用左右翻转，面向右边。狮子每次 y 增加 2，换造型，等 0.7 秒。兔子每次 y 增加 3，等 0.5 秒。熊一直出 1 到 10 的加法，答对才 y 增加 30 并换造型。谁的 y 大于 120，谁说「胜利了！」并停止全部。", "All three use left-right and point right. The lion changes y by 2, switches costume, and waits 0.7 seconds. The rabbit changes y by 3 and waits 0.5 seconds. The bear keeps asking an addition from 1 to 10 and climbs 30 only when the answer is right. Whoever has y greater than 120 says they won and stops all."),
+    flow: [
+      { kind: "event", text: pair("三个角色各自回到杆下", "Each racer starts at the bottom of a pole") },
+      { kind: "motion", text: pair("狮子、兔子按自己的速度往上爬", "The lion and the rabbit climb at their own speeds") },
+      { kind: "sensing", text: pair("熊要等加法答对才往上", "The bear climbs only after a correct sum") },
+      { kind: "looks", text: pair("y 超过 120 就说胜利了", "y past 120 means victory") }
+    ],
+    modules: ["hat", "go", "point", "rot", "forever", "dxy", "next", "wait", "if", "say", "stop", "setVar", "until", "ask"],
+    hints: [
+      pair("狮子：绿旗，移到 x -92、y -98，面向 90，左右翻转。重复执行：y 增加 2，下一个造型，等待 0.7 秒。如果 y 大于 120，说「胜利了！」2 秒，停止全部。", "Lion: flag, go to x -92 y -98, point in direction 90, left-right. Forever: change y by 2, next costume, wait 0.7 seconds. If y is greater than 120, say victory for 2 seconds and stop all."),
+      pair("兔子移到 x 168、y -100。重复执行：y 增加 3，下一个造型，等待 0.5 秒。到顶就说「胜利了！」并停止全部。兔子用的是「说」，不用秒数。", "Rabbit goes to x 168 y -100. Forever: change y by 3, next costume, wait 0.5 seconds. At the top it says victory without a time, then stop all."),
+      pair("熊有两条绿旗脚本。一条先移到 x 38、y -93，左右翻转，面向 90，然后一直检查 y 是否大于 120。", "The bear has two flag scripts. One goes to x 38 y -93, sets left-right, points in direction 90, then keeps checking whether y is greater than 120."),
+      pair("另一条重复执行：a、b 各设为 1 到 10 的随机数。重复执行直到回答等于 a+b，询问「a + b =?」。答对以后，y 增加 30，下一个造型。", "The other forever sets a and b to random numbers from 1 to 10. Repeat until answer equals a+b, asking a + b = ?. Then change y by 30 and go to the next costume.")
+    ],
+    upgrade: [
+      pair("把兔子的等待改成 0.8 秒，看熊能不能抢先到顶。", "Change the rabbit's wait to 0.8 seconds and see if the bear can win.")
+    ],
+    create: [
+      pair("给先到顶的角色加一个欢呼的造型。", "Give the winner an extra cheering costume.")
+    ],
+    sprites: [
+      {
+        name: pair("狮子爬", "Climbing lion"),
+        stacks: [[
+          { t: "hat" }, { t: "go", x: -92, y: -98 }, { t: "point", d: "90" }, { t: "rot" },
+          { t: "forever", body: [
+            { t: "dxy", axis: "y", n: 2 },
+            { t: "next" },
+            { t: "wait", n: 0.7 },
+            { t: "if", cond: pair("y 坐标 > 120", "y position > 120"), body: [
+              { t: "say", m: pair("胜利了！", "I won!"), s: 2 },
+              { t: "stop", what: pair("全部", "all") }
+            ]}
+          ]}
+        ]]
+      },
+      {
+        name: pair("熊爬", "Climbing bear"),
+        stacks: [
+          [
+            { t: "hat" },
+            { t: "forever", body: [
+              { t: "setVar", name: "a", n: pair("1 到 10 的随机数", "pick random 1 to 10") },
+              { t: "setVar", name: "b", n: pair("1 到 10 的随机数", "pick random 1 to 10") },
+              { t: "until", cond: pair("回答 = a + b", "answer = a + b"), body: [
+                { t: "ask", q: pair("a + b =?", "a + b = ?") }
+              ]},
+              { t: "if", cond: pair("回答 = a + b", "answer = a + b"), body: [
+                { t: "dxy", axis: "y", n: 30 },
+                { t: "next" }
+              ]}
+            ]}
+          ],
+          [
+            { t: "hat" }, { t: "go", x: 38, y: -93 }, { t: "rot" }, { t: "point", d: "90" },
+            { t: "forever", body: [
+              { t: "if", cond: pair("y 坐标 > 120", "y position > 120"), body: [
+                { t: "say", m: pair("胜利了！", "I won!"), s: 2 },
+                { t: "stop", what: pair("全部", "all") }
+              ]}
+            ]}
+          ]
+        ]
+      },
+      {
+        name: pair("兔子爬", "Climbing rabbit"),
+        stacks: [[
+          { t: "hat" }, { t: "go", x: 168, y: -100 }, { t: "point", d: "90" }, { t: "rot" },
+          { t: "forever", body: [
+            { t: "dxy", axis: "y", n: 3 },
+            { t: "next" },
+            { t: "wait", n: 0.5 },
+            { t: "if", cond: pair("y 坐标 > 120", "y position > 120"), body: [
+              { t: "say", m: pair("胜利了！", "I won!"), s: 2 },
+              { t: "stop", what: pair("全部", "all") }
+            ]}
+          ]}
+        ]]
+      }
+    ],
+    codeNote: pair("兔子到顶时，作品里用的是不带秒数的「说」。页面上写成说 2 秒，是为了和另外两个角色放在同一种积木里。搭兔子时可以不填秒数。", "At the top, the rabbit uses say without a time. The page shows 2 seconds so it matches the other racers. You can leave the rabbit's say without seconds.")
+  },
+  {
+    n: 17,
+    title: pair("炫彩烟花", "Colorful fireworks"),
+    sb3: "../S1-1 Scratch入门篇/第17课 ：炫彩烟花/第17课：炫彩烟花.sb3",
+    lead: pair("一朵烟花先升到天上，再炸开成很多彩色的小火花，火花慢慢落下、变淡。", "A firework rises, then bursts into many colored sparks. The sparks fall and fade."),
+    task: pair("烟花先隐藏。重复执行里随机等一会儿，显示，升到空中，播放爆炸，再克隆自己几十次。每个克隆体随机一个颜色和速度，一直改变位置，虚像慢慢增加，落到舞台下面就隐藏并删除。", "The firework starts hidden. Forever, it waits a random moment, shows, rises, plays the boom, then clones itself dozens of times. Each clone gets a random color and speed, keeps moving, fades, and deletes itself below the stage."),
+    flow: [
+      { kind: "looks", text: pair("先隐藏，过一会儿再出现", "Hide first, then appear after a short wait") },
+      { kind: "motion", text: pair("从底部滑到空中", "Glide from the bottom into the sky") },
+      { kind: "sound", text: pair("播放爆炸", "Play the boom") },
+      { kind: "control", text: pair("克隆出很多火花", "Clone many sparks") },
+      { kind: "looks", text: pair("火花变色、下落、变淡，然后删除", "Sparks change color, fall, fade, then delete") }
+    ],
+    modules: ["hat", "hide", "forever", "wait", "show", "costume", "setVar", "go", "glide", "sound", "effect", "repeat", "clone", "whenClone", "until", "dxy", "changeVar", "delClone"],
+    hints: [
+      pair("绿旗后先隐藏。重复执行：等待 0.5 到 2 秒的随机数，显示，换成造型「烟火」。", "After the flag, hide. Forever: wait a random 0.5 to 2 seconds, show, switch costume to the rising firework."),
+      pair("把变量 x 设为 -200 到 200 的随机数。移到 x 这个数、y -170。在 1 秒内滑行到同一个 x、y 为 0 到 170 的随机数。", "Set variable x to a random number from -200 to 200. Go to that x and y -170. Glide 1 second to the same x and a random y from 0 to 170."),
+      pair("播放声音「爆炸」。将虚像特效设为 0，隐藏，换成造型「爆炸烟花」。", "Play the boom sound. Set the ghost effect to 0, hide, and switch costume to the burst."),
+      pair("重复 50 到 80 的随机数次：克隆自己。", "Repeat a random 50 to 80 times: create clone of myself."),
+      pair("当作为克隆体启动时：x坐标设为 -4 到 4 的随机数，y坐标设为 1 到 4 的随机数，颜色特效设为 1 到 150 的随机数，显示。重复执行直到 y 坐标小于 -170：x 增加 x坐标，y 增加 y坐标，y坐标增加 -0.2，虚像增加 1。然后隐藏，删除此克隆体。", "When I start as a clone: set x坐标 to random -4 to 4, y坐标 to random 1 to 4, color effect to random 1 to 150, and show. Repeat until y position is less than -170: change x by x坐标, change y by y坐标, change y坐标 by -0.2, change ghost by 1. Then hide and delete this clone.")
+    ],
+    upgrade: [
+      pair("把克隆次数改少，烟花会更稀疏。改多，会更密。", "Fewer clones make a thinner burst. More clones make a thicker one.")
+    ],
+    create: [
+      pair("再给一种火花换成别的造型，让夜空里有两种烟花。", "Give one kind of spark another costume so the sky has two kinds of fireworks.")
+    ],
+    sprites: [
+      {
+        name: pair("烟花", "Firework"),
+        stacks: [
+          [
+            { t: "hat" },
+            { t: "hide" },
+            { t: "forever", body: [
+              { t: "wait", n: pair("0.5 到 2 的随机数", "pick random 0.5 to 2") },
+              { t: "show" },
+              { t: "costume", name: pair("烟火", "rising firework") },
+              { t: "setVar", name: "x", n: pair("-200 到 200 的随机数", "pick random -200 to 200") },
+              { t: "go", x: "x", y: -170 },
+              { t: "glide", s: 1, x: "x", y: pair("0 到 170 的随机数", "pick random 0 to 170") },
+              { t: "sound", name: pair("爆炸", "boom") },
+              { t: "effect", name: pair("虚像", "ghost"), n: 0 },
+              { t: "hide" },
+              { t: "costume", name: pair("爆炸烟花", "burst") },
+              { t: "repeat", n: pair("50 到 80 的随机数", "pick random 50 to 80"), body: [{ t: "clone" }] }
+            ]}
+          ],
+          [
+            { t: "whenClone" },
+            { t: "setVar", name: pair("x坐标", "x speed"), n: pair("-4 到 4 的随机数", "pick random -4 to 4") },
+            { t: "setVar", name: pair("y坐标", "y speed"), n: pair("1 到 4 的随机数", "pick random 1 to 4") },
+            { t: "effect", name: pair("颜色", "color"), n: pair("1 到 150 的随机数", "pick random 1 to 150") },
+            { t: "show" },
+            { t: "until", cond: pair("y 坐标 < -170", "y position < -170"), body: [
+              { t: "dxy", axis: "x", n: pair("x坐标", "x speed") },
+              { t: "dxy", axis: "y", n: pair("y坐标", "y speed") },
+              { t: "changeVar", name: pair("y坐标", "y speed"), n: -0.2 },
+              { t: "chgEffect", name: pair("虚像", "ghost"), n: 1 }
+            ]},
+            { t: "hide" },
+            { t: "delClone" }
+          ]
+        ]
+      }
+    ],
+    codeNote: pair("下落时，作品里是「将虚像特效增加 1」，不是「将虚像特效设为 1」。颜色特效是设成一个随机数。", "While falling, the project changes the ghost effect by 1. It does not set ghost to 1. The color effect is set to a random number.")
+  },
+  {
+    n: 18,
+    title: pair("生日贺卡", "Birthday card"),
+    sb3: "../S1-1 Scratch入门篇/第18课：生日贺卡/第18课 生日贺卡.sb3",
+    lead: pair("贺卡先自己轻轻晃。点它一下，背景一张张翻开，翻到最后一页就放烟花。", "The card wobbles. Click it and the backdrops turn, page by page. The last page launches fireworks."),
+    task: pair("绿旗后显示贺卡，换成贺卡1，并左右小幅转动。点击后隐藏，每隔 0.5 秒换成下一张贺卡，直到贺卡 4。两朵烟花平时隐藏，背景变成贺卡 4 才升空、变大、变色、变淡。", "After the flag, show the card, switch to card 1, and rock it left and right. A click hides it and switches the backdrop every 0.5 seconds until card 4. Both fireworks stay hidden until the backdrop becomes card 4, then they rise, grow, shift color, and fade."),
+    flow: [
+      { kind: "event", text: pair("绿旗：显示，换成第一张贺卡", "Flag: show, switch to the first card") },
+      { kind: "motion", text: pair("左右轻轻转动", "Rock left and right") },
+      { kind: "event", text: pair("点击后，一张张换背景", "After the click, turn the backdrops one by one") },
+      { kind: "looks", text: pair("换成贺卡 4 时，烟花升起再炸开", "On card 4, the fireworks rise and burst") }
+    ],
+    modules: ["hat", "show", "backdrop", "point", "go", "forever", "repeat", "turn", "click", "hide", "wait", "whenBack", "costume", "size", "until", "dxy", "effect", "chgSize"],
+    hints: [
+      pair("打开贺卡的角色：绿旗，显示，换成背景「贺卡1」，面向 90 度，移到 x 149、y -107。", "The opener: flag, show, switch backdrop to card 1, point in direction 90, go to x 149 y -107."),
+      pair("重复执行里面放两段：重复 10 次右转 1 度，再重复 10 次左转 1 度。", "Inside forever, repeat 10 of turn right 1 degree, then repeat 10 of turn left 1 degree."),
+      pair("当角色被点击：隐藏，等待 0.5 秒，换成背景「贺卡2」，再等 0.5 秒换成「贺卡 3」，再等 0.5 秒换成「贺卡 4」。注意后两张名字里有空格。", "When this sprite clicked: hide, wait 0.5 seconds, switch backdrop to 贺卡2, wait 0.5, switch to 贺卡 3, wait 0.5, switch to 贺卡 4. The last two names include a space."),
+      pair("烟花1 和烟花2 在绿旗时都隐藏。当背景换成「贺卡 4」才显示。", "Firework 1 and firework 2 both hide on the green flag. They show when the backdrop switches to 贺卡 4."),
+      pair("烟花1：换成「烟花1」，大小设为 20，移到随机的 x 和 y -180。重复执行直到 y 大于 100 到 150 的随机数：y 增加 10。再换成「生日快乐-」，颜色和虚像都设为 0。重复 25 次：大小增加 8，颜色增加 7，虚像增加 1。最后等待 1 秒。烟花2 换成「烟花2」和「铃铛烟花」，大小增加 7，颜色增加 9。", "Firework 1 switches to 烟花1, sets size to 20, and goes to a random x and y -180. Repeat until y is greater than a random 100 to 150: change y by 10. Then switch to the birthday burst, set color and ghost to 0, and repeat 25 of change size by 8, color by 7, ghost by 1. Wait 1 second. Firework 2 uses 烟花2 and the bell burst, change size by 7 and color by 9.")
+    ],
+    upgrade: [
+      pair("在最后一页加上「生日快乐」这句话。", "On the last page, add the words happy birthday.")
+    ],
+    create: [
+      pair("把贺卡中间的图案换成你想送给别人的画。", "Change the middle picture into a drawing you would give someone.")
+    ],
+    sprites: [
+      {
+        name: pair("打开贺卡", "Open the card"),
+        stacks: [
+          [
+            { t: "hat" }, { t: "show" },
+            { t: "backdrop", name: pair("贺卡1", "card 1") },
+            { t: "point", d: "90" },
+            { t: "go", x: 149, y: -107 },
+            { t: "forever", body: [
+              { t: "repeat", n: 10, body: [{ t: "turn", n: 1 }] },
+              { t: "repeat", n: 10, body: [{ t: "turn", dir: "left", n: 1 }] }
+            ]}
+          ],
+          [
+            { t: "click" }, { t: "hide" }, { t: "wait", n: 0.5 },
+            { t: "backdrop", name: pair("贺卡2", "card 2") }, { t: "wait", n: 0.5 },
+            { t: "backdrop", name: pair("贺卡 3", "card 3") }, { t: "wait", n: 0.5 },
+            { t: "backdrop", name: pair("贺卡 4", "card 4") }
+          ]
+        ]
+      },
+      {
+        name: pair("烟花1", "Firework 1"),
+        stacks: [
+          [{ t: "hat" }, { t: "hide" }],
+          [
+            { t: "whenBack", name: pair("贺卡 4", "card 4") },
+            { t: "show" },
+            { t: "wait", n: 0.5 },
+            { t: "forever", body: [
+              { t: "costume", name: pair("烟花1", "firework 1") },
+              { t: "size", n: 20 },
+              { t: "go", x: pair("随机", "random"), y: -180 },
+              { t: "until", cond: pair("y 坐标 > 100 到 150 的随机数", "y position > pick random 100 to 150"), body: [
+                { t: "dxy", axis: "y", n: 10 }
+              ]},
+              { t: "costume", name: pair("生日快乐-", "birthday burst") },
+              { t: "effect", name: pair("颜色", "color"), n: 0 },
+              { t: "effect", name: pair("虚像", "ghost"), n: 0 },
+              { t: "repeat", n: 25, body: [
+                { t: "chgSize", n: 8 },
+                { t: "chgEffect", name: pair("颜色", "color"), n: 7 },
+                { t: "chgEffect", name: pair("虚像", "ghost"), n: 1 }
+              ]},
+              { t: "wait", n: 1 }
+            ]}
+          ]
+        ]
+      }
+    ],
+    codeNote: pair("烟花2 和烟花1 是同一套上升、变大、变淡。它换成的是「烟花2」和「铃铛烟花」，重复里大小增加 7、颜色增加 9，最后没有再等待 1 秒。变色和变淡用的是「将特效增加」，不是变量积木。", "Firework 2 follows the same rise, grow, and fade. It switches to 烟花2 and the bell burst, changes size by 7 and color by 9, and does not wait 1 second at the end. Color and ghost use change effect, not a variable block.")
+  },
+  {
+    n: 19,
+    title: pair("音乐绘本", "Music picture book"),
+    sb3: "../S1-1 Scratch入门篇/第19课：音乐绘本/第19课：音乐绘本.sb3",
+    lead: pair("背景每隔几秒翻一页，音乐一直播。每一页上，米乐熊用两个造型轻轻动一动。", "The backdrop turns every few seconds while the music plays. On each page, Milo moves between two costumes."),
+    task: pair("舞台绿旗后换成背景 1，然后一直等待 4.5 秒再下一个背景，并把绘本音乐播完再播。角色在每一页先停掉自己的其他脚本，再显示、设大小、移到该页的位置，重复两次两个造型。第 9 页和第 10 页隐藏。最后一页播完就停止全部。", "After the flag, the stage switches to backdrop 1, then forever waits 4.5 seconds and goes to the next backdrop, and plays the book music until done before playing it again. On each page the sprite stops its other scripts, shows, sets its size, goes to that page's spot, and repeats two costumes twice. Pages 9 and 10 hide it. The last page stops all."),
+    flow: [
+      { kind: "looks", text: pair("从第 1 页开始，每隔 4.5 秒翻页", "Start on page 1 and turn the page every 4.5 seconds") },
+      { kind: "sound", text: pair("绘本音乐播完再播", "Play the book music again after it finishes") },
+      { kind: "looks", text: pair("每一页换位置，并在两个造型之间切换", "Each page has its own place and two costumes") },
+      { kind: "control", text: pair("有的页隐藏，最后一页停止全部", "Some pages hide the sprite. The last page stops all") }
+    ],
+    modules: ["hat", "backdrop", "forever", "wait", "nextBackdrop", "soundUntil", "whenBack", "stop", "show", "size", "go", "repeat", "costume", "hide"],
+    hints: [
+      pair("舞台第一条：绿旗，换成背景 1，重复执行，等待 4.5 秒，下一个背景。", "Stage, script 1: flag, switch backdrop to 1, forever, wait 4.5 seconds, next backdrop."),
+      pair("舞台第二条：绿旗，重复执行，播放声音「绘本BGM」等待播完。", "Stage, script 2: flag, forever, play sound 绘本BGM until done."),
+      pair("角色在每一页都用「当背景换成」。一开始先停止该角色的其他脚本，避免上一页还在动。", "The sprite uses when backdrop switches to for every page. First stop the other scripts in this sprite, so the previous page does not keep running."),
+      pair("第 1 页：显示，大小设为 80，移到 x -4、y -108。重复 2 次：换成「开心」，等待 1 秒，换成「开心1」，等待 1 秒。", "Page 1: show, set size to 80, go to x -4 y -108. Repeat 2: switch to happy, wait 1 second, switch to happy 1, wait 1 second."),
+      pair("第 2 页到第 8 页、第 11 页都是同一套，只是大小、坐标和两个造型不同。第 9 页和第 10 页只隐藏。第 11 页重复两次以后，停止全部。", "Pages 2 through 8 and page 11 use the same pattern, with their own size, position, and two costumes. Pages 9 and 10 only hide. After page 11 repeats twice, stop all.")
+    ],
+    upgrade: [
+      pair("把翻页的 4.5 秒改成 6 秒，每一页可以看得更久。", "Change the 4.5 second page turn to 6 seconds so each page stays longer.")
+    ],
+    create: [
+      pair("给其中一页换成你画的造型。", "Replace one page's costumes with drawings of your own.")
+    ],
+    sprites: [
+      {
+        name: pair("舞台", "Stage"),
+        stacks: [
+          [
+            { t: "hat" },
+            { t: "backdrop", name: "1" },
+            { t: "forever", body: [{ t: "wait", n: 4.5 }, { t: "nextBackdrop" }] }
+          ],
+          [{ t: "hat" }, { t: "forever", body: [{ t: "soundUntil", name: pair("绘本BGM", "book music") }] }]
+        ]
+      },
+      {
+        name: pair("米乐熊", "Milo"),
+        stacks: [
+          [
+            { t: "whenBack", name: "1" },
+            { t: "stop", what: pair("该角色的其他脚本", "other scripts in sprite") },
+            { t: "show" },
+            { t: "size", n: 80 },
+            { t: "go", x: -4, y: -108 },
+            { t: "repeat", n: 2, body: [
+              { t: "costume", name: pair("开心", "happy") }, { t: "wait", n: 1 },
+              { t: "costume", name: pair("开心1", "happy 1") }, { t: "wait", n: 1 }
+            ]}
+          ],
+          [
+            { t: "whenBack", name: "9" },
+            { t: "stop", what: pair("该角色的其他脚本", "other scripts in sprite") },
+            { t: "hide" }
+          ],
+          [
+            { t: "whenBack", name: "11" },
+            { t: "stop", what: pair("该角色的其他脚本", "other scripts in sprite") },
+            { t: "show" },
+            { t: "size", n: 60 },
+            { t: "go", x: 82, y: -63 },
+            { t: "repeat", n: 2, body: [
+              { t: "costume", name: pair("告别", "goodbye") }, { t: "wait", n: 1 },
+              { t: "costume", name: pair("告别1", "goodbye 1") }, { t: "wait", n: 1 },
+              { t: "stop", what: pair("全部", "all") }
+            ]}
+          ]
+        ]
+      }
+    ],
+    codeNote: pair("第 2 页到第 8 页也各有一条「当背景换成」。造型依次是蜂蜜、疑问、害怕、疑问、猜数字、爬杆、吹萨克斯，每一组都有一个不带数字和一个带 1 的造型。第 10 页同样只隐藏。", "Pages 2 through 8 each have their own when backdrop switches to. The costume pairs are honey, question, scared, question, guess-the-number, climbing, and saxophone. Each pair has one costume and a second costume with 1 in the name. Page 10 only hides, like page 9.")
+  },
+  {
+    n: 20,
+    title: pair("动画绘本", "Animated picture book"),
+    sb3: "../S1-1 Scratch入门篇/第20课：动画绘本/第20课：动画绘本.sb3",
+    lead: pair("还是一页一页翻开的绘本。这一课让每一页上的米乐熊在两个造型之间来回换，看起来像在动。", "This is still a picture book that turns page by page. Here Milo swaps two costumes on each page, so he looks as if he is moving."),
+    task: pair("舞台从背景 1 开始，每 4.5 秒下一个背景，音乐播完再播。每一页先停掉这个角色的其他脚本，再显示到这一页的位置，把两个造型各停 1 秒，重复 2 次。没有角色的页面只隐藏。最后一页做完就停止全部。", "The stage starts on backdrop 1, turns every 4.5 seconds, and replays the music after it finishes. Each page stops the sprite's other scripts, shows it at that page's spot, and holds each of two costumes for 1 second, twice. Pages without the character only hide. The last page stops all when it finishes."),
+    flow: [
+      { kind: "looks", text: pair("背景自动翻页", "The backdrop turns by itself") },
+      { kind: "sound", text: pair("音乐循环播放", "The music repeats") },
+      { kind: "looks", text: pair("两个造型交替，角色就动起来", "Two costumes take turns, so the character moves") },
+      { kind: "control", text: pair("翻到最后一页，故事停住", "The last page stops the story") }
+    ],
+    modules: ["hat", "backdrop", "forever", "wait", "nextBackdrop", "soundUntil", "whenBack", "stop", "show", "hide", "size", "go", "repeat", "costume"],
+    hints: [
+      pair("舞台和音乐绘本一样：换成背景 1，重复执行等待 4.5 秒再下一个背景。另一条重复播放「绘本BGM」直到播完。", "The stage matches the music book: switch backdrop to 1, forever wait 4.5 seconds, next backdrop. Another script plays 绘本BGM until done, forever."),
+      pair("动画来自重复 2 次的两个造型。例如第 1 页是「开心」和「开心1」，各等待 1 秒。", "The motion comes from repeating two costumes twice. Page 1 uses happy and happy 1, each with a 1 second wait."),
+      pair("换页时先停止该角色的其他脚本。不然上一页的等待还没完，角色会在两页之间乱跳。", "When the page changes, stop the other scripts in this sprite first. Otherwise a wait from the previous page is still running and the sprite jumps between pages."),
+      pair("第 1 页大小 80，位置 x -4、y -108。第 6 页和第 7 页大小是 50。第 11 页大小 60，位置 x 82、y -63，造型是「告别」和「告别1」。", "Page 1 is size 80 at x -4 y -108. Pages 6 and 7 are size 50. Page 11 is size 60 at x 82 y -63, with the goodbye costumes."),
+      pair("背景 9 和背景 10：停止其他脚本，然后隐藏。背景 11 的重复里面，最后一块是停止全部。", "Backdrops 9 and 10: stop the other scripts, then hide. Inside backdrop 11's repeat, the last block is stop all.")
+    ],
+    upgrade: [
+      pair("把等待 1 秒改成 0.4 秒，同一页上的动作会更快。", "Change the 1 second wait to 0.4 seconds so the motion on a page is quicker.")
+    ],
+    create: [
+      pair("选一页，再多画一个造型，让重复里换成三个造型。", "Pick one page, draw a third costume, and use three costumes inside the repeat.")
+    ],
+    sprites: [
+      {
+        name: pair("舞台", "Stage"),
+        stacks: [
+          [
+            { t: "hat" },
+            { t: "backdrop", name: "1" },
+            { t: "forever", body: [{ t: "wait", n: 4.5 }, { t: "nextBackdrop" }] }
+          ],
+          [{ t: "hat" }, { t: "forever", body: [{ t: "soundUntil", name: pair("绘本BGM", "book music") }] }]
+        ]
+      },
+      {
+        name: pair("米乐熊", "Milo"),
+        stacks: [
+          [
+            { t: "whenBack", name: "1" },
+            { t: "stop", what: pair("该角色的其他脚本", "other scripts in sprite") },
+            { t: "show" },
+            { t: "size", n: 80 },
+            { t: "go", x: -4, y: -108 },
+            { t: "repeat", n: 2, body: [
+              { t: "costume", name: pair("开心", "happy") }, { t: "wait", n: 1 },
+              { t: "costume", name: pair("开心1", "happy 1") }, { t: "wait", n: 1 }
+            ]}
+          ],
+          [
+            { t: "whenBack", name: "6" },
+            { t: "stop", what: pair("该角色的其他脚本", "other scripts in sprite") },
+            { t: "show" },
+            { t: "size", n: 50 },
+            { t: "go", x: 29, y: -63 },
+            { t: "repeat", n: 2, body: [
+              { t: "costume", name: pair("猜数字", "guess") }, { t: "wait", n: 1 },
+              { t: "costume", name: pair("猜数字1", "guess 1") }, { t: "wait", n: 1 }
+            ]}
+          ],
+          [
+            { t: "whenBack", name: "11" },
+            { t: "stop", what: pair("该角色的其他脚本", "other scripts in sprite") },
+            { t: "show" },
+            { t: "size", n: 60 },
+            { t: "go", x: 82, y: -63 },
+            { t: "repeat", n: 2, body: [
+              { t: "costume", name: pair("告别", "goodbye") }, { t: "wait", n: 1 },
+              { t: "costume", name: pair("告别1", "goodbye 1") }, { t: "wait", n: 1 },
+              { t: "stop", what: pair("全部", "all") }
+            ]}
+          ]
+        ]
+      }
+    ],
+    codeNote: pair("其余页也是「当背景换成」加上两个造型。第 2 页蜂蜜，第 3 页和第 5 页疑问，第 4 页害怕，第 7 页爬杆，第 8 页吹萨克斯。第 9 页和第 10 页隐藏。", "The other pages also use when backdrop switches to and a costume pair. Page 2 is honey, pages 3 and 5 are the question, page 4 is scared, page 7 is climbing, and page 8 is the saxophone. Pages 9 and 10 hide.")
   }
 ];
 
